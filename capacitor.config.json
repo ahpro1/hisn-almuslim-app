@@ -1,0 +1,9 @@
+{
+  "appId": "com.hisnalmuslim.app",
+  "appName": "حصن المسلم",
+  "webDir": "www",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#0b3b36" }
+  }
+}
