@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# A newer push cancels an older build, so an old build never replaces the latest download.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ios:
     name: iOS (unsigned IPA)
