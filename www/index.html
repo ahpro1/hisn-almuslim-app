@@ -541,16 +541,25 @@ function duaCard(c,d,k){
    <button class="cnt" data-a="count" aria-label="عدّ">${ring(p,62,4,done?'✓':n+'/'+d.r)}</button></div></article>`;
 }
 // ===== audio (streams from hisnmuslim.com; the app's data has the links) =====
-const AU=new Audio();AU.preload='none';let auKey=null;
-const auOn=k=>auKey===k&&!AU.paused;
+const AU=new Audio();AU.preload='none';let auKey=null,seq=false,seqK=-1;
+const auOn=k=>k[0]==='c'?seq&&!AU.paused&&!!cur&&k==='c'+cur.id:auKey===k&&!AU.paused;
 function paintAu(){document.querySelectorAll('[data-au]').forEach(b=>{const on=auOn(b.dataset.au);b.classList.toggle('on',on);const n=on?'pause':(b.dataset.au[0]==='c'?'head':'play');b.innerHTML=svg(n,n==='play')})}
 function playAu(url,key){if(!url)return;
  if(auKey===key&&!AU.paused){AU.pause();paintAu();return}
- if(auKey!==key){AU.src=url;auKey=key}
+ seq=false;if(auKey!==key){AU.src=url;auKey=key}
  const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{toast('تعذّر تشغيل الصوت');auKey=null;paintAu()});paintAu();
 }
-function stopAu(){if(!AU.paused)AU.pause();auKey=null}
-AU.addEventListener('ended',()=>{auKey=null;paintAu()});
+function stopAu(){if(!AU.paused)AU.pause();auKey=null;seq=false}
+// chapter listening: play each dhikr's own recording in turn, following the pages
+function seqPlay(k){
+ const it=cur.items;while(k<it.length&&!it[k].a)k++;
+ if(k>=it.length){seq=false;auKey=null;paintAu();return}
+ seq=true;seqK=k;if(pageIdx()!==k)goPage(k,true);
+ const key='d'+it[k].id;if(auKey!==key){AU.src=it[k].a;auKey=key}
+ const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{toast('تعذّر تشغيل الصوت');seq=false;auKey=null;paintAu()});paintAu();
+}
+function seqToggle(){if(seq&&!AU.paused){AU.pause();paintAu();return}seqPlay(seq&&seqK>=0&&pageIdx()===seqK?seqK:pageIdx())}
+AU.addEventListener('ended',()=>{if(seq){seqPlay(seqK+1);return}auKey=null;paintAu()});
 AU.addEventListener('pause',paintAu);AU.addEventListener('playing',paintAu);
 AU.addEventListener('error',()=>{if(auKey){toast('تعذّر تشغيل الصوت، تأكد من اتصال الإنترنت');auKey=null;paintAu()}});
 let cur=null;
@@ -558,11 +567,12 @@ function renderChap(c,focus){
  cur=c;S.last=c.id;saveS();
  let start=focus?c.items.findIndex(d=>d.id===focus):c.items.findIndex(d=>!isDone(d));
  if(start<0)start=focus?0:c.items.length;
- $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="#home" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2>${c.a?`<button class="ib au" data-a="playc" data-au="c${c.id}" aria-label="استماع للباب كاملاً">${svg(auOn('c'+c.id)?'pause':'head')}</button>`:''}<button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
+ $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="#home" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2>${c.items.some(d=>d.a)?`<button class="ib au" data-a="playc" data-au="c${c.id}" aria-label="استماع للأذكار بالترتيب">${svg(auOn('c'+c.id)?'pause':'head')}</button>`:''}<button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
   <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span><span id="pgi"></span></div></div>
   <div class="pager" id="pager" tabindex="0" aria-label="الأذكار">${c.items.map((d,k)=>`<div class="page">${duaCard(c,d,k)}</div>`).join('')}<div class="page"><div class="endc" id="endc"></div></div></div>`;
  progress();show('vChap');tabs('');scrollTo(0,0);
  fitPager();goPage(start,false);pageInfo();
+ $('#pager').addEventListener('scrollend',()=>{if(seq&&!AU.paused){const k=pageIdx();if(k!==seqK&&k<cur.items.length)seqPlay(k)}});
  $('#pager').addEventListener('scroll',()=>{clearTimeout(fitPager.t);fitPager.t=setTimeout(pageInfo,60)},{passive:true});
 }
 function fitPager(){const pg=$('#pager');if(!pg)return;pg.style.height=Math.max(320,innerHeight-pg.getBoundingClientRect().top)+'px'}
@@ -591,7 +601,7 @@ function act(e){
  const a=b.dataset.a;
  if(a==='resetc'){cur.items.forEach(d=>delete C.c[d.id]);saveC();renderChap(cur);toast('تم تصفير عدّاد الباب');return}
  if(a==='gofirst'){goPage(+b.dataset.k,true);return}
- if(a==='playc'){playAu(cur.a,'c'+cur.id);return}
+ if(a==='playc'){seqToggle();return}
  const art=b.closest('.dua');if(!art)return;
  const k=+art.dataset.i, d=cur.items[k];
  if(a==='count'||a==='tap'){
