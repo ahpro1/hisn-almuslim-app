@@ -356,7 +356,7 @@ function renderHome(){
  const st=pstate(), tz=PS.loc.tz;
  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5), v=VERSES[doy%VERSES.length];
  $('#vHome').innerHTML=`<header class="hero2">${PAT}
-  <div class="hbar"><button class="hb" data-go="set" aria-label="الإعدادات">${svg('gear')}</button><a class="hb" href="#index" data-focus aria-label="بحث">${svg('search')}</a><a class="hb" href="#fav" aria-label="المفضلة">${svg('mark')}</a><span class="sp"></span><span class="brand">أنيس<small>أنيس الروح</small></span></div>
+  <div class="hbar"><button class="hb" data-go="set" aria-label="الإعدادات">${svg('gear')}</button><a class="hb" href="#index" data-focus aria-label="بحث">${svg('search')}</a><a class="hb" href="#fav" aria-label="المفضلة">${svg('mark')}</a></div>
   <div class="hverse">﴿ ${v[0]} ﴾<small>${v[1]}</small></div></header>
  <div class="pbar"><a class="pp" href="#prayer"><b>${PN[st.prev[0]]}</b><time>${fmtT(st.prev[1]).replace(/\s?[صم]$/,'')}</time></a>
   <button class="dpill" id="dpill" aria-label="التاريخ">${dpill()}</button>
