@@ -225,6 +225,15 @@ details.cx summary{cursor:pointer;color:var(--gold2);padding:12px 0 0;font-size:
 .qok{color:#4f8a3a;font-weight:700}
 /* tasbih */
 .tz{padding:14px 16px;text-align:center}
+.rz{padding:14px 16px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 14px;cursor:pointer;transition:opacity .18s,transform .18s}
+.rcard.fade{opacity:0;transform:translateY(6px)}
+.rcard .rch{display:inline-block;font-size:13px;color:var(--gold);border:1px solid var(--line);border-radius:14px;padding:3px 12px;margin-bottom:12px;text-decoration:none}
+.rcard .ar{font-family:Amiri,serif;font-size:var(--ar);line-height:2.05;text-align:right;direction:rtl}
+.rcard .bar{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.rcard .bar .sp{flex:1}.rcard .ib{color:var(--muted)}.rcard .ib.on{color:var(--gold)}
+.rhint{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 4px}
+.rnext{display:block;margin:6px auto 0;min-height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--deep);color:#fff;font:inherit;font-size:16px}
 .tchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
 .tchips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-family:Amiri,serif;font-size:17px}
 .tchips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -271,6 +280,7 @@ details.cx summary{cursor:pointer;color:var(--gold2);padding:12px 0 0;font-size:
  <section id="vFav" class="hidden"></section>
  <section id="vQibla" class="hidden"></section>
  <section id="vTasbih" class="hidden"></section>
+ <section id="vRand" class="hidden"></section>
  <section id="vChap" class="hidden"></section>
 </div>
 
@@ -374,7 +384,7 @@ const isDone=d=>cnt(d.id)>=d.r;
 const chapDone=c=>c.items.filter(isDone).length;
 function ring(p,size,w,label){const r=(size-w)/2,L=2*Math.PI*r;return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle class="bgc" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${w}"/><circle class="fg" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${w}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/></svg>${label??''}`}
 
-function show(v){document.body.classList.toggle('chap',v==='vChap');for(const id of['vHome','vIndex','vFav','vChap','vPrayer','vQibla','vTasbih'])$('#'+id).classList.toggle('hidden',id!==v)}
+function show(v){document.body.classList.toggle('chap',v==='vChap');for(const id of['vHome','vIndex','vFav','vChap','vPrayer','vQibla','vTasbih','vRand'])$('#'+id).classList.toggle('hidden',id!==v)}
 function tabs(t){document.querySelectorAll('nav.tabs [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t))}
 
 const VERSES=[['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد · 28'],['فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ','البقرة · 152'],['وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر · 60'],['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','البقرة · 186'],['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح · 5'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق · 3'],['وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ','آل عمران · 41']];
@@ -399,7 +409,7 @@ function renderHome(){
  <div class="pbar"><a class="pp" href="#prayer"><b>${PN[st.prev[0]]}</b><time>${fmtT(st.prev[1]).replace(/\s?[صم]$/,'')}</time></a>
   <button class="dpill" id="dpill" aria-label="التاريخ">${dpill()}</button>
   <a class="pp nx" href="#prayer"><b>${PN[st.next[0]]}</b><time>${fmtT(st.next[1]).replace(/\s?[صم]$/,'')}</time></a></div>
- <nav class="trow"><a href="#index">المنوعة</a><a href="#prayer">الصلاة</a><a href="#qibla">القبلة</a><a href="#fav">المفضلة</a><a href="#tasbih">العداد</a></nav>
+ <nav class="trow"><a href="#rand">المنوعة</a><a href="#prayer">الصلاة</a><a href="#qibla">القبلة</a><a href="#fav">المفضلة</a><a href="#tasbih">العداد</a></nav>
  <div class="cdl"><span>${PN[st.next[0]]} بعد</span><time id="hsLeft" data-n="${+st.next[1]}">${dur(st.next[1]-st.now)}</time></div>
  <div class="hwrap">
   <div class="duo"><a href="${lastId?'#c'+lastId.id:'#index'}"><b>${lastId?esc(lastId.t):'ابدأ القراءة'}</b><small>${lastId?chapDone(lastId)+'/'+lastId.items.length:''}</small></a><a href="#tasbih"><b>المسبحة</b><small>${(TS.tot|0)}</small></a></div>
@@ -445,6 +455,38 @@ document.addEventListener('click',e=>{if(e.target.closest('#qbtn')&&!compassOn)s
 const TDH=['سُبْحَانَ اللَّهِ','الْحَمْدُ لِلَّهِ','اللَّهُ أَكْبَرُ','لَا إِلَهَ إِلَّا اللَّهُ','أَسْتَغْفِرُ اللَّهَ','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'];
 let TS=load('hisn-tasbih',{});if(TS.d!==today())TS={i:TS.i|0,t:TS.t??33,n:0,cy:0,tot:0,d:today()};
 const saveT=()=>store('hisn-tasbih',TS);
+// ===== random dua =====
+let RP=null,rCur=null;
+function randPick(){
+ if(!RP)RP=H.filter(c=>c.id!==1001&&c.id!==1002).flatMap(c=>c.items.filter(d=>d.ar.length<=520).map(d=>[c,d]));
+ let x;do{x=RP[Math.floor(Math.random()*RP.length)]}while(RP.length>1&&rCur&&x[1].id===rCur[1].id);
+ rCur=x;
+}
+function randCard(){
+ const [c,d]=rCur,f=FAV.includes(d.id);
+ return `<a class="rch" href="#c${c.id}">${esc(c.t)}</a><div class="ar">${esc(d.ar)}</div>
+ <div class="bar"><span class="sp"></span>
+  <button class="ib${f?' on':''}" data-r="fav" aria-label="مفضلة">${svg('star',f)}</button>
+  <button class="ib" data-r="copy" aria-label="نسخ">${svg('copy')}</button>
+  ${d.a?`<button class="ib au" data-r="play" data-au="d${d.id}" aria-label="استماع">${svg(auOn('d'+d.id)?'pause':'play',!auOn('d'+d.id))}</button>`:''}</div>`;
+}
+function renderRand(){
+ if(!rCur)randPick();
+ $('#vRand').innerHTML=`<div class="top"><div class="row"><a class="ib" href="#home" aria-label="رجوع">${svg('back')}</a><h2>أدعية منوعة</h2></div></div>
+ <div class="rz"><div class="rcard" id="rcard">${randCard()}</div><p class="rhint">اضغط على الدعاء لعرض دعاء آخر</p><button class="rnext" id="rnext">دعاء آخر</button></div>`;
+ show('vRand');tabs('');
+ const card=$('#rcard');
+ const next=()=>{stopAu();card.classList.add('fade');setTimeout(()=>{randPick();card.innerHTML=randCard();card.classList.remove('fade');scrollTo(0,0)},180);vib(10)};
+ $('#rnext').onclick=next;
+ card.onclick=e=>{
+  if(e.target.closest('.rch'))return;
+  const b=e.target.closest('[data-r]');if(!b){next();return}
+  const [c,d]=rCur,a=b.dataset.r;
+  if(a==='fav'){const i=FAV.indexOf(d.id);i<0?FAV.push(d.id):FAV.splice(i,1);saveF();card.innerHTML=randCard();toast(i<0?'أضيف إلى المفضلة':'أزيل من المفضلة')}
+  else if(a==='copy'){Promise.resolve().then(()=>navigator.clipboard.writeText(d.ar+'\\n\\n— '+c.t)).then(()=>toast('تم النسخ'),()=>toast('تعذّر النسخ'))}
+  else if(a==='play'){playAu(d.a,'d'+d.id)}
+ };
+}
 function renderTasbih(){
  $('#vTasbih').innerHTML=`<div class="top"><div class="row"><a class="ib" href="#home" aria-label="رجوع">${svg('back')}</a><h2>العداد</h2><button class="ib" data-t="reset" aria-label="تصفير">${svg('reset')}</button></div></div>
  <div class="tz"><div class="tchips">${TDH.map((t,i)=>`<button data-ti="${i}" class="${i===TS.i?'on':''}">${t}</button>`).join('')}</div>
@@ -672,6 +714,7 @@ function route(){
  if(g&&CH.find(x=>x[0]===g[1])){chip=g[1];$('#q').value='';renderIndex();scrollTo(0,0);return}
  if(h==='qibla'){renderQibla();scrollTo(0,0)}
  else if(h==='tasbih'){renderTasbih();scrollTo(0,0)}
+ else if(h==='rand'){renderRand();scrollTo(0,0)}
  else if(h==='prayer'){renderPrayer();scrollTo(0,0)}
  else if(h==='index'){chip='all';renderIndex();scrollTo(0,0);if(focusQ){focusQ=0;setTimeout(()=>$('#q').focus(),50)}}
  else if(h==='fav'){renderFav();scrollTo(0,0)}
