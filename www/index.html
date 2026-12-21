@@ -530,7 +530,7 @@ function pageInfo(){const k=pageIdx(),t=cur.items.length,e=$('#pgi');if(e)e.text
 function nAdhkar(n){return n===1?'ذكر واحد':n===2?'ذكران':n<=10?n+' أذكار':n+' ذكراً'}
 function progress(){
  const c=cur,dn=chapDone(c),t=c.items.length;
- $('#pg').style.width=(dn/t*100)+'%';$('#pgt').textContent=`${dn} من ${t} مكتمل`;
+ $('#pg').style.width=(dn/t*100)+'%';
  const firstLeft=c.items.findIndex(d=>!isDone(d));
  $('#endc').innerHTML=dn===t?`<b>تقبّل الله منك</b><span>أتممت ${esc(c.t)}</span><div class="btns"><a class="btn g" href="#home">الرئيسية</a></div>`
   :`<b>بقي ${nAdhkar(t-dn)}</b><span>لم تكتمل كل أذكار ${esc(c.t)} بعد</span><div class="btns"><button class="btn g" data-a="gofirst" data-k="${firstLeft}">إلى أول ذكر لم يكتمل</button><a class="btn" href="#home">الرئيسية</a></div>`;
@@ -557,7 +557,6 @@ function act(e){
   C.c[d.id]=n;saveC();
   const done=n>=d.r;vib(done?[40,60,40]:12);
   art.outerHTML=duaCard(cur,d,k);progress();
-  if(done)setTimeout(()=>{if(pageIdx()===k)goPage(k+1,true)},380);
  } else if(a==='play'){playAu(d.a,'d'+d.id);
  } else if(a==='fav'){
   const i=FAV.indexOf(d.id);i<0?FAV.push(d.id):FAV.splice(i,1);saveF();
