@@ -63,6 +63,7 @@ h3.sec a{color:var(--gold2);font-size:14px;font-weight:500}
 .dua{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;transition:background .3s,opacity .3s}
 .dua.done{background:var(--done)}
 .dua .ar{font-family:Amiri,serif;font-size:var(--ar);line-height:2.05;text-align:right;direction:rtl}
+.dua .src,.rcard .src{font-size:13px;color:var(--gold);margin-top:8px;text-align:center}
 .dua .tr{direction:ltr;text-align:left;font-style:italic;color:var(--muted);margin-top:10px;font-size:15px}
 .dua .en{direction:ltr;text-align:left;margin-top:6px;font-size:15px}
 .dua .bar{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -388,7 +389,7 @@ function show(v){document.body.classList.toggle('chap',v==='vChap');for(const id
 function tabs(t){document.querySelectorAll('nav.tabs [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t))}
 
 const VERSES=[['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد · 28'],['فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ','البقرة · 152'],['وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر · 60'],['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','البقرة · 186'],['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح · 5'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق · 3'],['وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ','آل عمران · 41']];
-const GRID=[['أذكار الصباح','#c1001','#2a8c82'],['أذكار المساء','#c1002','#c0533f'],['أذكار الصلاة','#g-prayer','#b58a2e'],['أذكار بعد الصلاة','#c25','#3f6fb5'],['أذكار النوم','#c28','#8a4fa8'],['أذكار الاستيقاظ','#c1','#b5466e'],['الصلاة على النبي','#c107','#c49a2c'],['الهم والكرب','#g-hard','#c77a2e'],['الرقية والمرض','#g-sick','#4f8a3a'],['أذكار السفر','#g-travel','#2f7fa0'],['التسبيح والتحميد','#c130','#5b6fb8'],['الاستغفار','#c129','#8b6b3d'],['أدعية الطعام','#g-food','#6e8b2e'],['المزيد','#index','#7a7f86']];
+const GRID=[['أذكار الصباح','#c1001','#2a8c82'],['أذكار المساء','#c1002','#c0533f'],['أذكار الصلاة','#g-prayer','#b58a2e'],['أذكار بعد الصلاة','#c25','#3f6fb5'],['أذكار النوم','#c28','#8a4fa8'],['أذكار الاستيقاظ','#c1','#b5466e'],['الصلاة على النبي','#c107','#c49a2c'],['الهم والكرب','#g-hard','#c77a2e'],['الرقية والمرض','#g-sick','#4f8a3a'],['أذكار السفر','#g-travel','#2f7fa0'],['التسبيح والتحميد','#c130','#5b6fb8'],['الاستغفار','#c129','#8b6b3d'],['أدعية الطعام','#g-food','#6e8b2e'],['أدعية من القرآن','#c2001','#1f7a6a'],['جوامع الدعاء','#c2002','#a0563a'],['أذكار الجمعة','#c2003','#2e6f8f'],['الرقية الشرعية','#c2004','#6a5aa8'],['المزيد','#index','#7a7f86']];
 function dpill(){
  const tz=PS.loc.tz,m=(S.dm|0)%3,now=new Date();
  const parts=(loc,o)=>{try{const f=new Intl.DateTimeFormat(loc,{...o,timeZone:tz}).formatToParts(now);return t=>(f.find(x=>x.type===t)||{}).value||''}catch(e){return ()=>''}};
@@ -416,7 +417,7 @@ function renderHome(){
   <a class="track" href="#c${m.id}"><span class="ring cnt" style="width:64px;height:64px;font-size:15px">${ring(p,64,5,Math.round(p*100)+'%')}</span><span class="t"><b>متابعة ${morning?'أذكار الصباح':'أذكار المساء'}</b><span class="s">${dn} من ${m.items.length} ذكراً اليوم</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>
   <div class="cgrid">${GRID.map(([n,href,c])=>`<a href="${href}" style="--c:${c}">${n}</a>`).join('')}</div>
  </div>
- <footer>المصدر: كتاب حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني<br>البيانات من hisnmuslim.com</footer>`;
+ <footer>المصدر: كتاب حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني<br>البيانات من hisnmuslim.com<br>النص القرآني من موسوعة القرآن الكريم quranenc.com عبر quran-json (CC BY-SA 4.0)</footer>`;
  show('vHome');tabs('home');
 }
 
@@ -464,7 +465,7 @@ function randPick(){
 }
 function randCard(){
  const [c,d]=rCur,f=FAV.includes(d.id);
- return `<a class="rch" href="#c${c.id}">${esc(c.t)}</a><div class="ar">${esc(d.ar)}</div>
+ return `<a class="rch" href="#c${c.id}">${esc(c.t)}</a><div class="ar">${esc(d.ar)}</div>${d.s?`<div class="src">${esc(d.s)}</div>`:''}
  <div class="bar"><span class="sp"></span>
   <button class="ib${f?' on':''}" data-r="fav" aria-label="مفضلة">${svg('star',f)}</button>
   <button class="ib" data-r="copy" aria-label="نسخ">${svg('copy')}</button>
@@ -504,7 +505,7 @@ $('#vTasbih').addEventListener('click',e=>{
  if(e.target.closest('[data-t=reset]')){TS.n=0;TS.cy=0;saveT();paintT();toast('تم التصفير')}
 });
 
-const CH=[['all','الكل',null],['day','اليوم والليلة',[1001,1002,28,1,29,30,31,10,11,2,3,4,5,6,7]],['prayer','الصلاة',[8,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,32,33]],['travel','السفر',[95,96,97,98,99,100,101,102,103,104,105]],['food','الطعام',[69,70,71,72,73,74,75]],['hard','الهم والكرب',[34,35,36,37,38,39,40,41,42,43,44,45,46,53,126]],['sick','المرض والرقية',[45,49,50,51,124,125,128]],['dhikr','التسبيح والاستغفار',[129,130,131,107]]];
+const CH=[['all','الكل',null],['day','اليوم والليلة',[1001,1002,28,1,29,30,31,10,11,2,3,4,5,6,7]],['prayer','الصلاة',[8,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,32,33]],['travel','السفر',[95,96,97,98,99,100,101,102,103,104,105]],['food','الطعام',[69,70,71,72,73,74,75]],['hard','الهم والكرب',[34,35,36,37,38,39,40,41,42,43,44,45,46,53,126]],['sick','المرض والرقية',[2004,45,49,50,51,124,125,128]],['dhikr','التسبيح والاستغفار',[129,130,131,107]],['extra','أدعية مختارة',[2001,2002,2003,2004]]];
 let chip='all';
 function renderIndex(){
  $('#chips').innerHTML=CH.map(([k,n])=>`<button data-k="${k}" class="${k===chip?'on':''}">${n}</button>`).join('');
@@ -532,7 +533,7 @@ function duaCard(c,d,k){
  const n=cnt(d.id), f=FAV.includes(d.id), done=isDone(d), p=Math.min(1,n/d.r);
  return `<article class="dua${done?' done':''}" id="d${d.id}" data-i="${k}">
   <div class="body" data-a="tap"><div class="ar">${esc(d.ar)}</div>
-  ${S.tr&&d.tr?`<div class="tr">${esc(d.tr)}</div>`:''}${S.tr&&d.en?`<div class="en">${esc(d.en)}</div>`:''}</div>
+  ${d.s?`<div class="src">${esc(d.s)}</div>`:''}${S.tr&&d.tr?`<div class="tr">${esc(d.tr)}</div>`:''}${S.tr&&d.en?`<div class="en">${esc(d.en)}</div>`:''}</div>
   <div class="bar"><span class="pill">${d.r>1?`${d.r} مرات`:'مرة واحدة'}</span><span class="sp"></span>
    <button class="ib${f?' on':''}" data-a="fav" aria-label="مفضلة">${svg('star',f)}</button>
    <button class="ib" data-a="copy" aria-label="نسخ">${svg('copy')}</button>
