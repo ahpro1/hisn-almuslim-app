@@ -238,6 +238,19 @@ details.cx summary{cursor:pointer;color:var(--gold2);padding:12px 0 0;font-size:
 .tstats{display:flex;justify-content:center;gap:28px;color:var(--muted);font-size:14px}
 .tstats b{display:block;color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
 .tseg{display:flex;justify-content:center;margin-top:16px}
+/* pager */
+#vChap .top{position:relative}
+.chap{padding-bottom:0;overflow:hidden}
+.chap .page{padding-bottom:calc(14px + var(--safe-b))}
+.pager{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;outline:none}
+.pager::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:12px 12px 14px;display:flex}
+.page .dua{flex:1;display:flex;flex-direction:column;margin:0;min-height:0}
+.page .dua .body{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;padding:6px 2px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.page .dua .ar{text-align:center}
+.page .dua .bar{flex:none}
+.page .cnt{width:74px;height:74px;font-size:18px}
+.page .endc{flex:1;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
 @media(min-width:640px){.quick{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -356,7 +369,7 @@ const isDone=d=>cnt(d.id)>=d.r;
 const chapDone=c=>c.items.filter(isDone).length;
 function ring(p,size,w,label){const r=(size-w)/2,L=2*Math.PI*r;return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle class="bgc" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${w}"/><circle class="fg" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${w}" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-p)}"/></svg>${label??''}`}
 
-function show(v){for(const id of['vHome','vIndex','vFav','vChap','vPrayer','vQibla','vTasbih'])$('#'+id).classList.toggle('hidden',id!==v)}
+function show(v){document.body.classList.toggle('chap',v==='vChap');for(const id of['vHome','vIndex','vFav','vChap','vPrayer','vQibla','vTasbih'])$('#'+id).classList.toggle('hidden',id!==v)}
 function tabs(t){document.querySelectorAll('nav.tabs [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t))}
 
 const VERSES=[['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد · 28'],['فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ','البقرة · 152'],['وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر · 60'],['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','البقرة · 186'],['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح · 5'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق · 3'],['وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ','آل عمران · 41']];
@@ -471,8 +484,8 @@ function hl(t,raw){
 function duaCard(c,d,k){
  const n=cnt(d.id), f=FAV.includes(d.id), done=isDone(d), p=Math.min(1,n/d.r);
  return `<article class="dua${done?' done':''}" id="d${d.id}" data-i="${k}">
-  <div class="ar">${esc(d.ar)}</div>
-  ${S.tr&&d.tr?`<div class="tr">${esc(d.tr)}</div>`:''}${S.tr&&d.en?`<div class="en">${esc(d.en)}</div>`:''}
+  <div class="body" data-a="tap"><div class="ar">${esc(d.ar)}</div>
+  ${S.tr&&d.tr?`<div class="tr">${esc(d.tr)}</div>`:''}${S.tr&&d.en?`<div class="en">${esc(d.en)}</div>`:''}</div>
   <div class="bar"><span class="pill">${d.r>1?`${d.r} مرات`:'مرة واحدة'}</span><span class="sp"></span>
    <button class="ib${f?' on':''}" data-a="fav" aria-label="مفضلة">${svg('star',f)}</button>
    <button class="ib" data-a="copy" aria-label="نسخ">${svg('copy')}</button>
@@ -481,19 +494,27 @@ function duaCard(c,d,k){
 let cur=null;
 function renderChap(c,focus){
  cur=c;S.last=c.id;saveS();
+ let start=focus?c.items.findIndex(d=>d.id===focus):c.items.findIndex(d=>!isDone(d));
+ if(start<0)start=focus?0:c.items.length;
  $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="${esc(backTo)}" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2><button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
-  <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span></div></div>
-  <div class="list">${c.items.map((d,k)=>duaCard(c,d,k)).join('')}</div>
-  <div class="endc" id="endc"></div>`;
- progress();show('vChap');tabs('');
- if(focus){const el=document.getElementById('d'+focus);if(el)el.scrollIntoView({block:'center'})}else scrollTo(0,0);
+  <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span><span id="pgi"></span></div></div>
+  <div class="pager" id="pager" tabindex="0" aria-label="الأذكار">${c.items.map((d,k)=>`<div class="page">${duaCard(c,d,k)}</div>`).join('')}<div class="page"><div class="endc" id="endc"></div></div></div>`;
+ progress();show('vChap');tabs('');scrollTo(0,0);
+ fitPager();goPage(start,false);pageInfo();
+ $('#pager').addEventListener('scroll',()=>{clearTimeout(fitPager.t);fitPager.t=setTimeout(pageInfo,60)},{passive:true});
 }
+function fitPager(){const pg=$('#pager');if(!pg)return;pg.style.height=Math.max(320,innerHeight-pg.getBoundingClientRect().top)+'px'}
+addEventListener('resize',()=>{if(!$('#vChap').classList.contains('hidden')){const k=pageIdx();fitPager();goPage(k,false)}});
+function pageIdx(){const pg=$('#pager');return pg?Math.round(Math.abs(pg.scrollLeft)/pg.clientWidth):0}
+function goPage(k,smooth){const pg=$('#pager');if(!pg)return;const el=pg.children[Math.max(0,Math.min(k,pg.children.length-1))];if(el)el.scrollIntoView({behavior:smooth?'smooth':'auto',inline:'start',block:'nearest'})}
+function pageInfo(){const k=pageIdx(),t=cur.items.length,e=$('#pgi');if(e)e.textContent=k<t?`${k+1} / ${t}`:''}
+function nAdhkar(n){return n===1?'ذكر واحد':n===2?'ذكران':n<=10?n+' أذكار':n+' ذكراً'}
 function progress(){
  const c=cur,dn=chapDone(c),t=c.items.length;
  $('#pg').style.width=(dn/t*100)+'%';$('#pgt').textContent=`${dn} من ${t} مكتمل`;
- const i=H.indexOf(c),nx=H[i+1],pv=H[i-1];
- $('#endc').innerHTML=dn===t?`<b>تقبّل الله منك</b><span>أتممت ${esc(c.t)}</span><div class="btns">${nx?`<a class="btn g" href="#c${nx.id}">الباب التالي</a>`:''}<a class="btn" href="#home">الرئيسية</a></div>`
-  :`<span>${dn} من ${t}</span><div class="btns">${pv?`<a class="btn" href="#c${pv.id}">السابق</a>`:''}${nx?`<a class="btn" href="#c${nx.id}">التالي</a>`:''}</div>`;
+ const firstLeft=c.items.findIndex(d=>!isDone(d));
+ $('#endc').innerHTML=dn===t?`<b>تقبّل الله منك</b><span>أتممت ${esc(c.t)}</span><div class="btns"><a class="btn g" href="#home">الرئيسية</a></div>`
+  :`<b>بقي ${nAdhkar(t-dn)}</b><span>لم تكتمل كل أذكار ${esc(c.t)} بعد</span><div class="btns"><button class="btn g" data-a="gofirst" data-k="${firstLeft}">إلى أول ذكر لم يكتمل</button><a class="btn" href="#home">الرئيسية</a></div>`;
 }
 function renderFav(){
  const items=FAV.map(id=>byDua[id]).filter(Boolean);
@@ -507,25 +528,28 @@ function act(e){
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a;
  if(a==='resetc'){cur.items.forEach(d=>delete C.c[d.id]);saveC();renderChap(cur);toast('تم تصفير عدّاد الباب');return}
+ if(a==='gofirst'){goPage(+b.dataset.k,true);return}
  const art=b.closest('.dua');if(!art)return;
- const d=cur.items[+art.dataset.i];
- if(a==='count'){
-  let n=cnt(d.id);if(n>=d.r){n=0}else n++;
+ const k=+art.dataset.i, d=cur.items[k];
+ if(a==='count'||a==='tap'){
+  let n=cnt(d.id);
+  if(n>=d.r){if(a==='tap')return;n=0}else n++;
   C.c[d.id]=n;saveC();
   const done=n>=d.r;vib(done?[40,60,40]:12);
-  art.outerHTML=duaCard(cur,d,+art.dataset.i);progress();
-  if(done){const nx=document.querySelector(`.dua[data-i="${+art.dataset.i+1}"]`);if(nx&&!nx.classList.contains('done'))setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'center'}),350);else if(!nx)setTimeout(()=>$('#endc').scrollIntoView({behavior:'smooth',block:'center'}),350)}
+  art.outerHTML=duaCard(cur,d,k);progress();
+  if(done)setTimeout(()=>{if(pageIdx()===k)goPage(k+1,true)},380);
  } else if(a==='fav'){
   const i=FAV.indexOf(d.id);i<0?FAV.push(d.id):FAV.splice(i,1);saveF();
-  art.outerHTML=duaCard(cur,d,+art.dataset.i);toast(i<0?'أضيف إلى المفضلة':'أزيل من المفضلة');
+  art.outerHTML=duaCard(cur,d,k);toast(i<0?'أضيف إلى المفضلة':'أزيل من المفضلة');
  } else if(a==='copy'){
   const t=[d.ar,S.tr?d.tr:'',S.tr?d.en:''].filter(Boolean).join('\n\n')+'\n\n— '+cur.t;
   Promise.resolve().then(()=>navigator.clipboard.writeText(t)).then(()=>toast('تم النسخ'),()=>toast('تعذّر النسخ'));
  }
 }
 $('#vChap').addEventListener('click',act);
-// tap the arabic text to count too
-$('#vChap').addEventListener('dblclick',e=>{const ar=e.target.closest('.dua .ar');if(ar){const b=ar.parentNode.querySelector('.cnt');b&&b.click()}});
+addEventListener('keydown',e=>{if($('#vChap').classList.contains('hidden')||!cur)return;
+ if(e.key==='ArrowLeft'){e.preventDefault();goPage(pageIdx()+1,true)}else if(e.key==='ArrowRight'){e.preventDefault();goPage(pageIdx()-1,true)}
+ else if(e.key===' '||e.key==='Enter'){if(e.target.closest&&e.target.closest('button,a,input'))return;e.preventDefault();const art=$('#pager').children[pageIdx()].querySelector('.cnt');art&&art.click()}});
 
 let pending=null,focusQ=0;
 document.addEventListener('click',e=>{if(e.target.closest('[data-focus]'))focusQ=1});
