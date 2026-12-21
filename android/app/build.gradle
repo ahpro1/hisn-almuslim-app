@@ -11,7 +11,7 @@ android {
     namespace = "com.hisnalmuslim.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.hisnalmuslim.app"
+        applicationId "com.anees.app"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"

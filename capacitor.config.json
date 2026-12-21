@@ -1,6 +1,6 @@
 {
-  "appId": "com.hisnalmuslim.app",
-  "appName": "حصن المسلم",
+  "appId": "com.anees.app",
+  "appName": "أنيس",
   "webDir": "www",
   "ios": { "contentInset": "never" },
   "plugins": {

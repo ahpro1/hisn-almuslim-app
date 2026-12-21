@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">حصن المسلم</string>
-    <string name="title_activity_main">حصن المسلم</string>
-    <string name="package_name">com.hisnalmuslim.app</string>
-    <string name="custom_url_scheme">com.hisnalmuslim.app</string>
+    <string name="app_name">أنيس</string>
+    <string name="title_activity_main">أنيس</string>
+    <string name="package_name">com.anees.app</string>
+    <string name="custom_url_scheme">com.anees.app</string>
 </resources>

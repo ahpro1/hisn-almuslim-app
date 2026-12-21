@@ -38,12 +38,12 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry HisnAlMuslim.ipa Payload
-          ls -la HisnAlMuslim.ipa
+          zip -qry Anees.ipa Payload
+          ls -la Anees.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: HisnAlMuslim-ios
-          path: HisnAlMuslim.ipa
+          name: Anees-ios
+          path: Anees.ipa
 
   android:
     name: Android (debug APK)
@@ -65,11 +65,11 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../HisnAlMuslim.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Anees.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: HisnAlMuslim-android
-          path: HisnAlMuslim.apk
+          name: Anees-android
+          path: Anees.apk
 
   release:
     name: Publish "latest" download
@@ -85,6 +85,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest HisnAlMuslim.ipa HisnAlMuslim.apk \
+          gh release create latest Anees.ipa Anees.apk \
             --prerelease --title "آخر نسخة تجريبية" \
             --notes "نسخة مبنية تلقائياً من آخر تعديل (${GITHUB_SHA::7}). ملف IPA غير موقّع: ثبّته بـ Sideloadly أو AltStore."
