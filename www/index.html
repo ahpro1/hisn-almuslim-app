@@ -328,6 +328,26 @@ const QUICK=[[28,'moon','أذكار النوم'],[1,'wake','أذكار الاس�
 const PAT=`<svg class="pat" aria-hidden="true"><defs><pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d6a84e" stroke-width="1.2"><path d="M30 4 37.5 22.5 56 30 37.5 37.5 30 56 22.5 37.5 4 30 22.5 22.5z"/><rect x="17" y="17" width="26" height="26" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="6"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
 
 let H=[],byId={},byDua={};
+// Split "أذكار الصباح والمساء" (chapter 27) into a morning and an evening chapter.
+// Evening items get id+10000 so their counters and favourites stay separate.
+const EVE={
+ 77:'((أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ)).',
+ 78:'((اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ)).',
+ 80:'((اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلاَئِكَتِكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ، وَأَنَّ مُحَمَّداً عَبْدُكَ وَرَسُولُكَ)) (أربعَ مَرَّاتٍ).',
+ 81:'((اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لاَ شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ)).',
+ 89:'((أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا)).',
+ 90:'((أَمْسَيْنَا عَلَى فِطْرَةِ الْإِسْلاَمِ، وَعَلَى كَلِمَةِ الْإِخْلاَصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ صلى الله عليه وسلم، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفاً مُسْلِماً وَمَا كَانَ مِنَ الْمُشرِكِينَ)).'};
+const MORN_ONLY=[93,94,95], EVE_ONLY=[97];
+function splitME(data){
+ const i=data.findIndex(c=>c.id===27);if(i<0)return data;const c=data[i];
+ const cut=t=>t.replace(/\s*\[[^\]]*\]/g,'').trim();
+ const enM=t=>t.split('[In the evening:]')[0].replace(/\(Note: for the evening[^)]*\)/,'').trim();
+ const enE=t=>t.includes('[In the evening:]')?t.split('[In the evening:]')[1].trim():t.replace(/\(Note: for the evening[^)]*\)/,'').trim();
+ const morn={id:1001,t:'أذكار الصباح',te:'Morning remembrance',items:c.items.filter(d=>!EVE_ONLY.includes(d.id)).map(d=>({...d,ar:cut(d.ar),en:enM(d.en)}))};
+ const eve={id:1002,t:'أذكار المساء',te:'Evening remembrance',items:c.items.filter(d=>!MORN_ONLY.includes(d.id)).map(d=>({...d,id:d.id+10000,ar:EVE[d.id]||cut(d.ar),en:enE(d.en)}))};
+ data.splice(i,1,morn,eve);return data;
+}
+
 const toastEl=$('#toast');let tt;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1600)}
 function vib(p){if(!S.vib)return;if(window.HISNVIB)return window.HISNVIB(p);if(navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
@@ -340,7 +360,7 @@ function show(v){for(const id of['vHome','vIndex','vFav','vChap','vPrayer','vQib
 function tabs(t){document.querySelectorAll('nav.tabs [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t))}
 
 const VERSES=[['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد · 28'],['فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ','البقرة · 152'],['وَقَالَ رَبُّكُمُ ادْعُونِي أَسْتَجِبْ لَكُمْ','غافر · 60'],['وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ','البقرة · 186'],['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح · 5'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق · 3'],['وَاذْكُر رَّبَّكَ كَثِيرًا وَسَبِّحْ بِالْعَشِيِّ وَالْإِبْكَارِ','آل عمران · 41']];
-const GRID=[['أذكار الصباح','#c27','#2a8c82'],['أذكار المساء','#c27','#c0533f'],['أذكار الصلاة','#g-prayer','#b58a2e'],['أذكار بعد الصلاة','#c25','#3f6fb5'],['أذكار النوم','#c28','#8a4fa8'],['أذكار الاستيقاظ','#c1','#b5466e'],['الصلاة على النبي','#c107','#c49a2c'],['الهم والكرب','#g-hard','#c77a2e'],['الرقية والمرض','#g-sick','#4f8a3a'],['أذكار السفر','#g-travel','#2f7fa0'],['التسبيح والتحميد','#c130','#5b6fb8'],['الاستغفار','#c129','#8b6b3d'],['أدعية الطعام','#g-food','#6e8b2e'],['المزيد','#index','#7a7f86']];
+const GRID=[['أذكار الصباح','#c1001','#2a8c82'],['أذكار المساء','#c1002','#c0533f'],['أذكار الصلاة','#g-prayer','#b58a2e'],['أذكار بعد الصلاة','#c25','#3f6fb5'],['أذكار النوم','#c28','#8a4fa8'],['أذكار الاستيقاظ','#c1','#b5466e'],['الصلاة على النبي','#c107','#c49a2c'],['الهم والكرب','#g-hard','#c77a2e'],['الرقية والمرض','#g-sick','#4f8a3a'],['أذكار السفر','#g-travel','#2f7fa0'],['التسبيح والتحميد','#c130','#5b6fb8'],['الاستغفار','#c129','#8b6b3d'],['أدعية الطعام','#g-food','#6e8b2e'],['المزيد','#index','#7a7f86']];
 function dpill(){
  const tz=PS.loc.tz,m=(S.dm|0)%3,now=new Date();
  const parts=(loc,o)=>{try{const f=new Intl.DateTimeFormat(loc,{...o,timeZone:tz}).formatToParts(now);return t=>(f.find(x=>x.type===t)||{}).value||''}catch(e){return ()=>''}};
@@ -351,7 +371,7 @@ function dpill(){
 document.addEventListener('click',e=>{const b=e.target.closest('#dpill');if(!b)return;S.dm=((S.dm|0)+1)%3;saveS();b.innerHTML=dpill();vib(8)});
 function renderHome(){
  const h=new Date().getHours(), morning=h>=3&&h<14;
- const m=byId[27], dn=chapDone(m), p=dn/m.items.length;
+ const m=byId[morning?1001:1002], dn=chapDone(m), p=dn/m.items.length;
  const lastId=S.last&&byId[S.last]?byId[S.last]:null;
  const st=pstate(), tz=PS.loc.tz;
  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5), v=VERSES[doy%VERSES.length];
@@ -365,7 +385,7 @@ function renderHome(){
  <div class="cdl"><span>${PN[st.next[0]]} بعد</span><time id="hsLeft" data-n="${+st.next[1]}">${dur(st.next[1]-st.now)}</time></div>
  <div class="hwrap">
   <div class="duo"><a href="${lastId?'#c'+lastId.id:'#index'}"><b>${lastId?esc(lastId.t):'ابدأ القراءة'}</b><small>${lastId?chapDone(lastId)+'/'+lastId.items.length:''}</small></a><a href="#tasbih"><b>المسبحة</b><small>${(TS.tot|0)}</small></a></div>
-  <a class="track" href="#c27"><span class="ring cnt" style="width:64px;height:64px;font-size:15px">${ring(p,64,5,Math.round(p*100)+'%')}</span><span class="t"><b>متابعة ${morning?'أذكار الصباح':'أذكار المساء'}</b><span class="s">${dn} من ${m.items.length} ذكراً اليوم</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>
+  <a class="track" href="#c${m.id}"><span class="ring cnt" style="width:64px;height:64px;font-size:15px">${ring(p,64,5,Math.round(p*100)+'%')}</span><span class="t"><b>متابعة ${morning?'أذكار الصباح':'أذكار المساء'}</b><span class="s">${dn} من ${m.items.length} ذكراً اليوم</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>
   <div class="cgrid">${GRID.map(([n,href,c])=>`<a href="${href}" style="--c:${c}">${n}</a>`).join('')}</div>
  </div>
  <footer>المصدر: كتاب حصن المسلم للشيخ سعيد بن علي بن وهف القحطاني<br>البيانات من hisnmuslim.com</footer>`;
@@ -424,7 +444,7 @@ $('#vTasbih').addEventListener('click',e=>{
  if(e.target.closest('[data-t=reset]')){TS.n=0;TS.cy=0;saveT();paintT();toast('تم التصفير')}
 });
 
-const CH=[['all','الكل',null],['day','اليوم والليلة',[27,28,1,29,30,31,10,11,2,3,4,5,6,7]],['prayer','الصلاة',[8,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,32,33]],['travel','السفر',[95,96,97,98,99,100,101,102,103,104,105]],['food','الطعام',[69,70,71,72,73,74,75]],['hard','الهم والكرب',[34,35,36,37,38,39,40,41,42,43,44,45,46,53,126]],['sick','المرض والرقية',[45,49,50,51,124,125,128]],['dhikr','التسبيح والاستغفار',[129,130,131,107]]];
+const CH=[['all','الكل',null],['day','اليوم والليلة',[1001,1002,28,1,29,30,31,10,11,2,3,4,5,6,7]],['prayer','الصلاة',[8,9,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,32,33]],['travel','السفر',[95,96,97,98,99,100,101,102,103,104,105]],['food','الطعام',[69,70,71,72,73,74,75]],['hard','الهم والكرب',[34,35,36,37,38,39,40,41,42,43,44,45,46,53,126]],['sick','المرض والرقية',[45,49,50,51,124,125,128]],['dhikr','التسبيح والاستغفار',[129,130,131,107]]];
 let chip='all';
 function renderIndex(){
  $('#chips').innerHTML=CH.map(([k,n])=>`<button data-k="${k}" class="${k===chip?'on':''}">${n}</button>`).join('');
@@ -462,7 +482,7 @@ let cur=null;
 function renderChap(c,focus){
  cur=c;S.last=c.id;saveS();
  $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="${esc(backTo)}" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2><button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
-  <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span><span>${c.n} / ${H.length}</span></div></div>
+  <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span></div></div>
   <div class="list">${c.items.map((d,k)=>duaCard(c,d,k)).join('')}</div>
   <div class="endc" id="endc"></div>`;
  progress();show('vChap');tabs('');
@@ -615,7 +635,9 @@ function route(){
 
 $('#vHome').innerHTML=`<header class="hero">${PAT}<div class="in"><h1>أنيس</h1><p class="tag">أنيس الروح</p></div></header>`;
 fetch('data.json').then(r=>r.json()).then(data=>{
- H=data;H.forEach((c,i)=>{c.n=i+1;byId[c.id]=c;c.kt=strip(c.t+' '+c.te);c.items.forEach(d=>{byDua[d.id]=[c,d];d.k=strip(d.ar+' '+d.en+' '+d.tr)})});
+ H=splitME(data);H.forEach((c,i)=>{c.n=i+1;byId[c.id]=c;c.kt=strip(c.t+' '+c.te);c.items.forEach(d=>{byDua[d.id]=[c,d];d.k=strip(d.ar+' '+d.en+' '+d.tr)})});
+ byId[27]=byId[1001];if(S.last===27)S.last=1001;
+ if(location.hash==='#c27')history.replaceState(null,'','#c'+(new Date().getHours()>=14||new Date().getHours()<3?1002:1001));
  applyS();route();
  addEventListener('hashchange',route);
  addEventListener('claude:export',e=>e.detail.setRows('.app',H.flatMap(c=>c.items.map(d=>({'الباب':c.t,'Chapter':c.te,'الذكر':d.ar,'Transliteration':d.tr,'Translation':d.en,'التكرار':String(d.r)})))));
