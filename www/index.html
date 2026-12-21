@@ -70,6 +70,8 @@ h3.sec a{color:var(--gold2);font-size:14px;font-weight:500}
 .dua .bar .sp{flex:1}
 .dua .ib{color:var(--muted)}
 .dua .ib.on{color:var(--gold)}
+.ib.au svg{width:20px;height:20px}
+.top .ib.au.on{color:var(--gold2)}
 .cnt{position:relative;width:62px;height:62px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;transition:transform .1s}
 .cnt:active{transform:scale(.92)}
 .cnt svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -335,7 +337,10 @@ const IC={
  reset:'<path d="M4 4v6h6M20 12a8 8 0 1 1-2.3-5.7L20 9"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
- mark:'<path d="M6 3h12v18l-6-4-6 4z"/>'};
+ mark:'<path d="M6 3h12v18l-6-4-6 4z"/>',
+ play:'<path d="M8 5v14l11-7z"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ head:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>'};
 const svg=(k,f)=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
 const QUICK=[[28,'moon','أذكار النوم'],[1,'wake','أذكار الاستيقاظ'],[25,'pray','أذكار بعد الصلاة'],[96,'travel','دعاء السفر'],[69,'food','قبل الطعام'],[34,'heart','الهم والحزن'],[10,'home','الخروج من المنزل'],[26,'compass','صلاة الاستخارة'],[35,'shield','دعاء الكرب']];
 const PAT=`<svg class="pat" aria-hidden="true"><defs><pattern id="p" width="60" height="60" patternUnits="userSpaceOnUse"><g fill="none" stroke="#d6a84e" stroke-width="1.2"><path d="M30 4 37.5 22.5 56 30 37.5 37.5 30 56 22.5 37.5 4 30 22.5 22.5z"/><rect x="17" y="17" width="26" height="26" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="6"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
@@ -356,8 +361,8 @@ function splitME(data){
  const cut=t=>t.replace(/\s*\[[^\]]*\]/g,'').trim();
  const enM=t=>t.split('[In the evening:]')[0].replace(/\(Note: for the evening[^)]*\)/,'').trim();
  const enE=t=>t.includes('[In the evening:]')?t.split('[In the evening:]')[1].trim():t.replace(/\(Note: for the evening[^)]*\)/,'').trim();
- const morn={id:1001,t:'أذكار الصباح',te:'Morning remembrance',items:c.items.filter(d=>!EVE_ONLY.includes(d.id)).map(d=>({...d,ar:cut(d.ar),en:enM(d.en)}))};
- const eve={id:1002,t:'أذكار المساء',te:'Evening remembrance',items:c.items.filter(d=>!MORN_ONLY.includes(d.id)).map(d=>({...d,id:d.id+10000,ar:EVE[d.id]||cut(d.ar),en:enE(d.en)}))};
+ const morn={id:1001,t:'أذكار الصباح',te:'Morning remembrance',a:c.a,items:c.items.filter(d=>!EVE_ONLY.includes(d.id)).map(d=>({...d,ar:cut(d.ar),en:enM(d.en)}))};
+ const eve={id:1002,t:'أذكار المساء',te:'Evening remembrance',a:c.a,items:c.items.filter(d=>!MORN_ONLY.includes(d.id)).map(d=>({...d,id:d.id+10000,ar:EVE[d.id]||cut(d.ar),en:enE(d.en),a:EVE[d.id]?'':d.a}))};
  data.splice(i,1,morn,eve);return data;
 }
 
@@ -489,14 +494,28 @@ function duaCard(c,d,k){
   <div class="bar"><span class="pill">${d.r>1?`${d.r} مرات`:'مرة واحدة'}</span><span class="sp"></span>
    <button class="ib${f?' on':''}" data-a="fav" aria-label="مفضلة">${svg('star',f)}</button>
    <button class="ib" data-a="copy" aria-label="نسخ">${svg('copy')}</button>
+   ${d.a?`<button class="ib au" data-a="play" data-au="d${d.id}" aria-label="استماع">${svg(auOn('d'+d.id)?'pause':'play',!auOn('d'+d.id))}</button>`:''}
    <button class="cnt" data-a="count" aria-label="عدّ">${ring(p,62,4,done?'✓':n+'/'+d.r)}</button></div></article>`;
 }
+// ===== audio (streams from hisnmuslim.com; the app's data has the links) =====
+const AU=new Audio();AU.preload='none';let auKey=null;
+const auOn=k=>auKey===k&&!AU.paused;
+function paintAu(){document.querySelectorAll('[data-au]').forEach(b=>{const on=auOn(b.dataset.au);b.classList.toggle('on',on);const n=on?'pause':(b.dataset.au[0]==='c'?'head':'play');b.innerHTML=svg(n,n==='play')})}
+function playAu(url,key){if(!url)return;
+ if(auKey===key&&!AU.paused){AU.pause();paintAu();return}
+ if(auKey!==key){AU.src=url;auKey=key}
+ const pr=AU.play();if(pr&&pr.catch)pr.catch(()=>{toast('تعذّر تشغيل الصوت');auKey=null;paintAu()});paintAu();
+}
+function stopAu(){if(!AU.paused)AU.pause();auKey=null}
+AU.addEventListener('ended',()=>{auKey=null;paintAu()});
+AU.addEventListener('pause',paintAu);AU.addEventListener('playing',paintAu);
+AU.addEventListener('error',()=>{if(auKey){toast('تعذّر تشغيل الصوت، تأكد من اتصال الإنترنت');auKey=null;paintAu()}});
 let cur=null;
 function renderChap(c,focus){
  cur=c;S.last=c.id;saveS();
  let start=focus?c.items.findIndex(d=>d.id===focus):c.items.findIndex(d=>!isDone(d));
  if(start<0)start=focus?0:c.items.length;
- $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="${esc(backTo)}" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2><button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
+ $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="${esc(backTo)}" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2>${c.a?`<button class="ib au" data-a="playc" data-au="c${c.id}" aria-label="استماع للباب كاملاً">${svg(auOn('c'+c.id)?'pause':'head')}</button>`:''}<button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
   <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span><span id="pgi"></span></div></div>
   <div class="pager" id="pager" tabindex="0" aria-label="الأذكار">${c.items.map((d,k)=>`<div class="page">${duaCard(c,d,k)}</div>`).join('')}<div class="page"><div class="endc" id="endc"></div></div></div>`;
  progress();show('vChap');tabs('');scrollTo(0,0);
@@ -529,6 +548,7 @@ function act(e){
  const a=b.dataset.a;
  if(a==='resetc'){cur.items.forEach(d=>delete C.c[d.id]);saveC();renderChap(cur);toast('تم تصفير عدّاد الباب');return}
  if(a==='gofirst'){goPage(+b.dataset.k,true);return}
+ if(a==='playc'){playAu(cur.a,'c'+cur.id);return}
  const art=b.closest('.dua');if(!art)return;
  const k=+art.dataset.i, d=cur.items[k];
  if(a==='count'||a==='tap'){
@@ -538,6 +558,7 @@ function act(e){
   const done=n>=d.r;vib(done?[40,60,40]:12);
   art.outerHTML=duaCard(cur,d,k);progress();
   if(done)setTimeout(()=>{if(pageIdx()===k)goPage(k+1,true)},380);
+ } else if(a==='play'){playAu(d.a,'d'+d.id);
  } else if(a==='fav'){
   const i=FAV.indexOf(d.id);i<0?FAV.push(d.id):FAV.splice(i,1);saveF();
   art.outerHTML=duaCard(cur,d,k);toast(i<0?'أضيف إلى المفضلة':'أزيل من المفضلة');
@@ -641,6 +662,7 @@ $('#resetAll').onclick=()=>{C={d:today(),c:{}};saveC();toast('تم تصفير ك
 
 let curHash='',backTo='#index';
 function route(){
+ stopAu();
  wrap.classList.remove('open');cs.classList.remove('open');
  const h=location.hash.slice(1);
  if(!/^c\d+$/.test(h))backTo=h&&h!=='home'?'#'+h:'#home';
