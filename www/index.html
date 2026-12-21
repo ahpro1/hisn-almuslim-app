@@ -515,7 +515,7 @@ function renderChap(c,focus){
  cur=c;S.last=c.id;saveS();
  let start=focus?c.items.findIndex(d=>d.id===focus):c.items.findIndex(d=>!isDone(d));
  if(start<0)start=focus?0:c.items.length;
- $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="${esc(backTo)}" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2>${c.a?`<button class="ib au" data-a="playc" data-au="c${c.id}" aria-label="استماع للباب كاملاً">${svg(auOn('c'+c.id)?'pause':'head')}</button>`:''}<button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
+ $('#vChap').innerHTML=`<div class="top"><div class="row"><a class="ib" href="#home" aria-label="رجوع">${svg('back')}</a><h2>${esc(c.t)}</h2>${c.a?`<button class="ib au" data-a="playc" data-au="c${c.id}" aria-label="استماع للباب كاملاً">${svg(auOn('c'+c.id)?'pause':'head')}</button>`:''}<button class="ib" data-a="resetc" aria-label="تصفير">${svg('reset')}</button></div>
   <div class="prog"><i id="pg"></i></div><div class="sub"><span id="pgt"></span><span id="pgi"></span></div></div>
   <div class="pager" id="pager" tabindex="0" aria-label="الأذكار">${c.items.map((d,k)=>`<div class="page">${duaCard(c,d,k)}</div>`).join('')}<div class="page"><div class="endc" id="endc"></div></div></div>`;
  progress();show('vChap');tabs('');scrollTo(0,0);
